@@ -1,0 +1,5 @@
+pymongo>=4.8,<5
+pyspark>=3.5,<4
+python-dateutil>=2.9,<3
+pytest>=8,<9
+mongomock>=4.2,<5
