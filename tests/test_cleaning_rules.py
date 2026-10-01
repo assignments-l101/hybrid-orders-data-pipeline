@@ -53,6 +53,18 @@ def test_missing_business_keys_are_quarantined():
     assert "MISSING_CUSTOMER_ID" in result["error_codes"]
 
 
+def test_arabic_decimal_separator_is_normalized():
+    record = base_record()
+    record["delivery_cost"] = "٥٠٠٠٫٠"
+    record["payment_amount"] = "٧٠٦٠٠٠٫٠"
+    record["total_amount"] = "٧٠٦٠٠٠٫٠"
+    record["items_json"] = "[{\"sku\":\"SKU-1\",\"name\":\"منتج\",\"qty\":1,\"unit_price\":\"٧٠١٠٠٠٫٠\",\"total\":\"٧٠١٠٠٠٫٠\"}]"
+    result = clean_record(record)
+    assert result["quality_status"] == "corrected"
+    assert result["payment_amount"] == 706000.0
+    assert result["items"][0]["unit_price"] == 701000.0
+
+
 def test_corrupted_items_json_is_quarantined():
     record = base_record()
     record["items_json"] = "not-json"
